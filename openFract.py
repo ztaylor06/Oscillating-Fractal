@@ -32,7 +32,6 @@ def runPyGame(iterations):
     moveY = 0.0
     moveDis = 150
     zoom = 0.005
-    initialZoom = 0.006
     newFrame = False
     running = True
 
@@ -54,30 +53,29 @@ def runPyGame(iterations):
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_z:
                     initialZoom = zoom
-                    zoom = abs(zoom / 1.25)
-                    #print(zoom)
+                    zoom = (zoom / 1.25)
+                    print(zoom)
                     newFrame = True
                 if event.key == pygame.K_x:
                     initialZoom = zoom
-                    zoom = abs(zoom * 1.25)
-                    #print(zoom)
+                    zoom = (zoom * 1.25)
+                    print(zoom)
                     newFrame = True
                 if event.key == pygame.K_RIGHT:
                     #print("Right arrow key pressed")
-                    moveX += moveDis * (initialZoom - zoom)
-                    #print(moveX)
+                    moveX += moveDis * (zoom / 2)
                     newFrame = True
                 if event.key == pygame.K_LEFT:
                     #print("Left arrow key pressed")
-                    moveX += -moveDis * (initialZoom - zoom)
+                    moveX += -moveDis * (zoom / 2)
                     newFrame = True
                 if event.key == pygame.K_UP:
                     #print("UP arrow key pressed")
-                    moveY += moveDis * (initialZoom - zoom)
+                    moveY += moveDis * (zoom / 2)
                     newFrame = True
                 if event.key == pygame.K_DOWN:
                     #print("DOWN arrow key pressed")
-                    moveY += -moveDis * (initialZoom - zoom)
+                    moveY += -moveDis * (zoom / 2)
                     newFrame = True
         if newFrame:
             #python will wait for Fractal.cpp to return 0, ensuring no errors, and then load the image

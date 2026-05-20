@@ -1,3 +1,4 @@
+# myvenv\scripts\python main.py
 from openFract import runPyGame
 def main():
     iterations = 200
