@@ -1,4 +1,5 @@
 import pygame
+import shutil
 import os
 import platform
 import subprocess
@@ -14,7 +15,37 @@ def runCpp(moveX, moveY, zoom, iterations):
 
     return process.returncode
 
-def runPyGame(iterations):
+def videoMode(iterations, seconds, initialX, initialY):
+    zoom = .005
+    
+    subprocess.check_output(
+    "g++ -std=c++17 -O3 -march=native -ffast-math Fractal.cpp -lpthread",
+    stdin=None,
+    stderr=subprocess.STDOUT,
+    shell=True
+    )
+    
+    for frame in range(seconds * 30):
+        if runCpp(initialX, initialY, zoom, iterations) == 0:
+            zoom /= 1.05
+
+            frame_file_path = os.path.join(rf'Images\Frame{frame}.ppm')
+            shutil.copy("mandelbrotOutput.ppm", frame_file_path)
+
+            print(f"Frame {frame} generated.")
+
+    # make video from frames
+    subprocess.run([
+        "ffmpeg", "-framerate", "30",
+        "-i", r"Images\Frame%d.ppm",
+        "-c:v", "libx264",
+        "-pix_fmt", "yuv420p",
+        "output.mp4"
+    ])
+
+    
+
+def controlMode(iterations):
     pygame.init()
     print("Welcome to MandelBrot! Use arrow Keys to move, 'Z' to zoom in and 'X' to zoom out.")
     print(f"Displaying with {iterations} maximum iterations.")
@@ -51,15 +82,14 @@ def runPyGame(iterations):
             if event.type == pygame.QUIT:
                 running = False
             if event.type == pygame.KEYDOWN:
+                print(f"X: {moveX} Y: {moveY}")
                 if event.key == pygame.K_z:
                     initialZoom = zoom
                     zoom = (zoom / 1.25)
-                    print(zoom)
                     newFrame = True
                 if event.key == pygame.K_x:
                     initialZoom = zoom
                     zoom = (zoom * 1.25)
-                    print(zoom)
                     newFrame = True
                 if event.key == pygame.K_RIGHT:
                     #print("Right arrow key pressed")
